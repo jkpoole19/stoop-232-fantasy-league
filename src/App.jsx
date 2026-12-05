@@ -229,6 +229,78 @@ function getRegularSeasonStandings(games, managers, throughWeek = Infinity) {
     );
 }
 
+function getSeasonPlayoffBracket(standings, playoffGames) {
+  const playoffWeeks = [...new Set(
+    playoffGames
+      .map((game) => numberValue(game.Week))
+      .filter((week) => week != null),
+  )].sort((a, b) => a - b);
+  const seededTeams = standings.slice(0, 8).map((manager, index) => ({
+    name: manager.name,
+    displayName: manager.displayName,
+    seed: index + 1,
+  }));
+  const seed = (number) => seededTeams[number - 1] || null;
+  const pairings = [
+    { title: "Quarterfinal 1", first: seed(1), second: seed(8) },
+    { title: "Quarterfinal 2", first: seed(4), second: seed(5) },
+    { title: "Quarterfinal 3", first: seed(2), second: seed(7) },
+    { title: "Quarterfinal 4", first: seed(3), second: seed(6) },
+  ];
+
+  const resultFor = (first, second, week) => {
+    if (!first || !second || week == null) return null;
+    const game = playoffGames.find((candidate) => {
+      if (numberValue(candidate.Week) !== week) return false;
+      const manager1 = candidate["Manager 1"]?.trim();
+      const manager2 = candidate["Manager 2"]?.trim();
+      return (manager1 === first.name && manager2 === second.name) ||
+        (manager1 === second.name && manager2 === first.name);
+    });
+    if (!game) return null;
+
+    const score1 = numberValue(game["Score 1"]);
+    const score2 = numberValue(game["Score 2"]);
+    if (score1 == null || score2 == null) return { score1, score2, winner: null };
+    const winnerName = score1 === score2
+      ? null
+      : score1 > score2
+        ? game["Manager 1"]?.trim()
+        : game["Manager 2"]?.trim();
+    return {
+      score1,
+      score2,
+      manager1: game["Manager 1"]?.trim(),
+      manager2: game["Manager 2"]?.trim(),
+      winner: [first, second].find((team) => team.name === winnerName) || null,
+    };
+  };
+  const withResult = (pairing, week) => ({
+    ...pairing,
+    result: resultFor(pairing.first, pairing.second, week),
+  });
+  const quarterfinals = pairings.map((pairing) => withResult(pairing, playoffWeeks[0]));
+  const semifinals = [
+    {
+      title: "Semifinal 1",
+      first: quarterfinals[0].result?.winner || null,
+      second: quarterfinals[1].result?.winner || null,
+    },
+    {
+      title: "Semifinal 2",
+      first: quarterfinals[2].result?.winner || null,
+      second: quarterfinals[3].result?.winner || null,
+    },
+  ].map((pairing) => withResult(pairing, playoffWeeks[1]));
+  const final = withResult({
+    title: "Championship",
+    first: semifinals[0].result?.winner || null,
+    second: semifinals[1].result?.winner || null,
+  }, playoffWeeks[2]);
+
+  return { quarterfinals, semifinals, final };
+}
+
 function getSeasonProgress(games, managers) {
   const weeks = [...new Set(
     games
@@ -965,33 +1037,48 @@ function SeasonProgressChart({ progress, finalStandings }) {
   );
 }
 
-function BracketMatch({ title, first = "TBD", second = "TBD" }) {
+function BracketMatch({ title, first, second, result }) {
+  const scoreFor = (team) => {
+    if (!team || !result) return null;
+    return team.name === result.manager1 ? result.score1 : result.score2;
+  };
+  const renderTeam = (team) => team
+    ? `${team.seed ? `#${team.seed} ` : ""}${team.displayName}`
+    : "TBD";
+
   return (
     <div className="bracket-match">
       <span>{title}</span>
-      <strong>{first}</strong>
-      <strong>{second}</strong>
+      {[first, second].map((team, index) => (
+        <strong key={team?.name || `tbd-${index}`} className={team && result?.winner?.name === team.name ? "bracket-winner" : ""}>
+          <span>{renderTeam(team)}</span>
+          {scoreFor(team) != null && <span>{formatScore(scoreFor(team))}</span>}
+        </strong>
+      ))}
     </div>
   );
 }
 
-function SeasonBracketPlaceholder() {
+function SeasonBracket({ bracket }) {
   return (
     <section className="panel season-detail-panel bracket-panel">
-      <div className="panel-heading season-detail-heading"><div><p className="eyebrow">Postseason</p><h2>Eight-team bracket</h2></div><span className="bracket-status">Placeholder</span></div>
+      <div className="panel-heading season-detail-heading"><div><p className="eyebrow">Postseason</p><h2>Eight-team bracket</h2></div><span className="bracket-status">Seeds &amp; results</span></div>
+      <p className="bracket-note">Seeds use final regular-season win percentage, with points for as the tiebreaker. Teams advance only when a completed playoff game matches the seeded matchup.</p>
       <div className="bracket-section">
         <h3>Championship bracket</h3>
         <div className="bracket-rounds championship-rounds">
-          <div className="bracket-round"><h4>Quarterfinals</h4>{Array.from({ length: 4 }, (_, index) => <BracketMatch key={index} title={`Quarterfinal ${index + 1}`} first={`Seed ${index * 2 + 1}`} second={`Seed ${index * 2 + 2}`} />)}</div>
-          <div className="bracket-round"><h4>Semifinals</h4>{Array.from({ length: 2 }, (_, index) => <BracketMatch key={index} title={`Semifinal ${index + 1}`} />)}</div>
-          <div className="bracket-round"><h4>Final</h4><BracketMatch title="Championship" /></div>
-        </div>
-      </div>
-      <div className="bracket-section consolation-section">
-        <h3>Consolation bracket</h3>
-        <div className="bracket-rounds consolation-rounds">
-          <div className="bracket-round"><h4>Consolation semifinals</h4>{Array.from({ length: 2 }, (_, index) => <BracketMatch key={index} title={`Consolation semifinal ${index + 1}`} first="Quarterfinal loser" second="Quarterfinal loser" />)}</div>
-          <div className="bracket-round"><h4>Placement finals</h4><BracketMatch title="Fifth place" /><BracketMatch title="Seventh place" /></div>
+          <div className="bracket-round">
+            <h4>Quarterfinals</h4>
+            {bracket.quarterfinals.map((match) => <BracketMatch key={match.title} {...match} />)}
+          </div>
+          <div className="bracket-round">
+            <h4>Semifinals</h4>
+            {bracket.semifinals.map((match) => <BracketMatch key={match.title} {...match} />)}
+          </div>
+          <div className="bracket-round">
+            <h4>Final</h4>
+            <BracketMatch {...bracket.final} />
+          </div>
         </div>
       </div>
     </section>
@@ -1003,7 +1090,11 @@ function SeasonsPage({ seasonRows, matchups, managers }) {
   const selectedGames = selectedSeason
     ? matchups.filter((game) => game.Season === selectedSeason && String(game["Game Type"]).trim().toUpperCase() === "R")
     : [];
+  const playoffGames = selectedSeason
+    ? matchups.filter((game) => game.Season === selectedSeason && String(game["Game Type"]).trim().toUpperCase() === "P")
+    : [];
   const seasonStandings = selectedSeason ? getRegularSeasonStandings(selectedGames, managers) : [];
+  const seasonBracket = getSeasonPlayoffBracket(seasonStandings, playoffGames);
   const seasonProgress = selectedSeason ? getSeasonProgress(selectedGames, managers) : { weeks: [], standingsByWeek: [] };
   const championshipCount = seasonRows.filter((season) => season.champion !== "—" && season.champion !== "TBD").length;
 
@@ -1047,7 +1138,7 @@ function SeasonsPage({ seasonRows, matchups, managers }) {
             <p className="season-chart-instruction">Select a manager pill to highlight their line.</p>
             <SeasonProgressChart key={selectedSeason} progress={seasonProgress} finalStandings={seasonStandings} />
           </section>
-          <SeasonBracketPlaceholder />
+          <SeasonBracket bracket={seasonBracket} />
         </div>
       )}
     </div>
