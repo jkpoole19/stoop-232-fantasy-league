@@ -12,8 +12,10 @@ import {
   Flame,
   LayoutDashboard,
   Medal,
+  Moon,
   Search,
   Target,
+  Sun,
   Trophy,
   TrendingDown,
   TrendingUp,
@@ -1363,6 +1365,14 @@ export default function App() {
   const [seasons, setSeasons] = useState([]);
   const [status, setStatus] = useState("loading");
   const [currentPage, setCurrentPage] = useState("dashboard");
+  const [theme, setTheme] = useState(() =>
+    localStorage.getItem("stoop-232-theme") === "dark" ? "dark" : "light",
+  );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("stoop-232-theme", theme);
+  }, [theme]);
 
   useEffect(() => {
     Promise.all(SHEET_URLS.map(loadCsv))
@@ -1398,7 +1408,7 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <aside className="sidebar">
         <a className="brand" href="#dashboard" onClick={(event) => { event.preventDefault(); navigate("dashboard"); }} aria-label="Stoop 232 home">
           <span className="brand-mark"><Trophy size={19} strokeWidth={2.1} aria-hidden="true" /></span>
@@ -1418,7 +1428,19 @@ export default function App() {
       <main className="main-area">
         <div className="topbar">
           <div className="breadcrumb"><span>LEAGUE ARCHIVE</span><ChevronRight size={13} aria-hidden="true" /><strong>{activeItem.label}</strong></div>
-          <div className="topbar-mark"><PageIcon size={16} aria-hidden="true" /><span>STOOP 232</span></div>
+          <div className="topbar-actions">
+            <button
+              className="theme-toggle"
+              type="button"
+              onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? <Sun size={16} aria-hidden="true" /> : <Moon size={16} aria-hidden="true" />}
+              <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+            </button>
+            <div className="topbar-mark"><PageIcon size={16} aria-hidden="true" /><span>STOOP 232</span></div>
+          </div>
         </div>
         {currentPage === "dashboard" && <Dashboard matchups={matchups} managerStats={managerStats} seasonRows={seasonRows} onNavigate={navigate} />}
         {currentPage === "player" && <PlayerPage managerStats={managerStats} seasonRows={seasonRows} matchups={matchups} />}

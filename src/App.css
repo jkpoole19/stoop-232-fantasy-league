@@ -274,6 +274,74 @@ tbody tr.manager-row-selected td { background: #f5eee7; }
 .status-screen > span { color: #7e8981; font-size: 12px; }
 .error-screen .loading-mark { color: #875b38; background: #eee4d5; animation: none; }
 
+.topbar-actions { display: flex; align-items: center; gap: 20px; }
+.theme-toggle {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--gray-300);
+  border-radius: 5px;
+  color: var(--gray-700);
+  background: var(--white);
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 650;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.theme-toggle:hover { border-color: var(--teal-600); color: var(--teal-700); }
+.theme-toggle:focus-visible { outline: 3px solid var(--teal-400); outline-offset: 3px; }
+
+.app-shell[data-theme="dark"] {
+  color: var(--ink);
+  background: var(--gray-100);
+}
+.app-shell[data-theme="dark"] .sidebar { background: #111d1b; }
+.app-shell[data-theme="dark"] .brand-mark { color: #17231f; background: #e8a178; }
+.app-shell[data-theme="dark"] .side-nav-item:hover { background: #22312c; }
+.app-shell[data-theme="dark"] .side-nav-item.selected { background: #2b3c35; }
+.app-shell[data-theme="dark"] .topbar { border-color: var(--gray-300); background: rgb(32 44 40 / 94%); }
+.app-shell[data-theme="dark"] .breadcrumb strong,
+.app-shell[data-theme="dark"] .page-heading h1,
+.app-shell[data-theme="dark"] .stat-card > strong,
+.app-shell[data-theme="dark"] .panel-heading h2,
+.app-shell[data-theme="dark"] .recent-game-score strong,
+.app-shell[data-theme="dark"] .leader-record,
+.app-shell[data-theme="dark"] .leader-name strong,
+.app-shell[data-theme="dark"] .record-value,
+.app-shell[data-theme="dark"] .status-screen { color: var(--ink); }
+.app-shell[data-theme="dark"] .stat-card,
+.app-shell[data-theme="dark"] .panel,
+.app-shell[data-theme="dark"] .record-card { background: #283631; }
+.app-shell[data-theme="dark"] .champion-panel { background: #18272c; }
+.app-shell[data-theme="dark"] .recent-game,
+.app-shell[data-theme="dark"] .leader-row { border-color: var(--gray-200); }
+.app-shell[data-theme="dark"] .recent-game-meta { color: #d3ded7; }
+.app-shell[data-theme="dark"] .leader-bar { background: #3a4943; }
+.app-shell[data-theme="dark"] .search-field,
+.app-shell[data-theme="dark"] .select-field select,
+.app-shell[data-theme="dark"] .page-controls button,
+.app-shell[data-theme="dark"] .season-chart-legend-item { color: var(--ink); background: #202c28; }
+.app-shell[data-theme="dark"] .search-field input { color: var(--ink); }
+.app-shell[data-theme="dark"] th { background: #202c28; }
+.app-shell[data-theme="dark"] tbody tr:hover td { background: #2e403a; }
+.app-shell[data-theme="dark"] tbody tr.manager-row-selected td { background: #304a43; }
+.app-shell[data-theme="dark"] .manager-photo-placeholder { background: #202c28; }
+.app-shell[data-theme="dark"] .season-summary-strip { background: #202c28; }
+.app-shell[data-theme="dark"] .season-summary-strip strong { color: var(--ink); }
+.app-shell[data-theme="dark"] .season-chart-track {
+  border-color: var(--gray-300);
+  background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1px), #35443e calc(25% - 1px) 25%);
+}
+.app-shell[data-theme="dark"] .season-chart-legend-item.selected { color: var(--teal-400); background: #203b39; }
+.app-shell[data-theme="dark"] .bracket-match { background: #202c28; }
+.app-shell[data-theme="dark"] .bracket-match > strong { color: var(--ink); }
+.app-shell[data-theme="dark"] .record-icon { background: #203b39; }
+.app-shell[data-theme="dark"] .status-pill.active,
+.app-shell[data-theme="dark"] .game-type { color: #90d9c7; background: #234039; }
+.app-shell[data-theme="dark"] .status-pill.inactive { color: var(--gray-700); background: #34413c; }
+
 @media (max-width: 1050px) {
   .sidebar { width: 214px; }
   .main-area { margin-left: 214px; }
@@ -294,6 +362,7 @@ tbody tr.manager-row-selected td { background: #f5eee7; }
   .main-area { margin-left: 67px; }
   .topbar { height: 54px; padding: 0 20px; }
   .topbar-mark { display: none; }
+  .topbar-actions { gap: 0; }
   .page-content { padding: 30px 20px 44px; }
   .dashboard-grid { grid-template-columns: 1fr; }
   .champion-panel { min-height: 205px; }
