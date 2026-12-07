@@ -69,6 +69,16 @@ function seasonOrder(a, b) {
   return String(b).localeCompare(String(a), undefined, { numeric: true });
 }
 
+const TEAM_2013 = "Connor & Cal";
+
+function getSeasonTeamName(season, managerName) {
+  const name = managerName?.trim();
+  if (String(season) === "2013" && (name === "Connor" || name === "Cal")) {
+    return TEAM_2013;
+  }
+  return name;
+}
+
 function sortedMatchups(matchups) {
   return [...matchups].sort((a, b) => {
     const seasonDifference = seasonOrder(a.Season, b.Season);
@@ -188,8 +198,9 @@ function getRegularSeasonStandings(games, managers, throughWeek = Infinity) {
   };
 
   games.forEach((game) => {
-    const manager1 = game["Manager 1"]?.trim();
-    const manager2 = game["Manager 2"]?.trim();
+    const seasonName = game.Season;
+    const manager1 = getSeasonTeamName(seasonName, game["Manager 1"]);
+    const manager2 = getSeasonTeamName(seasonName, game["Manager 2"]);
     if (manager1) getManager(manager1);
     if (manager2) getManager(manager2);
     if ((numberValue(game.Week) ?? 0) > throughWeek) return;
@@ -252,8 +263,8 @@ function getSeasonPlayoffBracket(standings, playoffGames) {
     if (!first || !second || week == null) return null;
     const game = playoffGames.find((candidate) => {
       if (numberValue(candidate.Week) !== week) return false;
-      const manager1 = candidate["Manager 1"]?.trim();
-      const manager2 = candidate["Manager 2"]?.trim();
+      const manager1 = getSeasonTeamName(candidate.Season, candidate["Manager 1"]);
+      const manager2 = getSeasonTeamName(candidate.Season, candidate["Manager 2"]);
       return (manager1 === first.name && manager2 === second.name) ||
         (manager1 === second.name && manager2 === first.name);
     });
@@ -265,13 +276,13 @@ function getSeasonPlayoffBracket(standings, playoffGames) {
     const winnerName = score1 === score2
       ? null
       : score1 > score2
-        ? game["Manager 1"]?.trim()
-        : game["Manager 2"]?.trim();
+        ? getSeasonTeamName(game.Season, game["Manager 1"])
+        : getSeasonTeamName(game.Season, game["Manager 2"]);
     return {
       score1,
       score2,
-      manager1: game["Manager 1"]?.trim(),
-      manager2: game["Manager 2"]?.trim(),
+      manager1: getSeasonTeamName(game.Season, game["Manager 1"]),
+      manager2: getSeasonTeamName(game.Season, game["Manager 2"]),
       winner: [first, second].find((team) => team.name === winnerName) || null,
     };
   };
