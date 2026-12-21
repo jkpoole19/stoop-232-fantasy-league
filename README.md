@@ -1,16 +1,18 @@
-# React + Vite
+# Stoop 232 Fantasy League
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Web app for fantasy football data from the Stoop 232 league.
 
-Currently, two official plugins are available:
+## Deployment
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Vercel
 
-## React Compiler
+Import the repository into Vercel and use the Vite defaults:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Build command: `npm run build`
+- Output directory: `dist`
 
-## Expanding the Oxlint configuration
+The default Vite base path is `/`, which serves assets correctly from the Vercel domain.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### GitHub Pages
+
+The GitHub Actions workflow in `.github/workflows/deploy.yml` deploys the app to GitHub Pages when changes are pushed to `main`. It builds with `npm run build:github-pages`, which sets the `/stoop-232-fantasy-league/` base path used by this repository's Pages URL.

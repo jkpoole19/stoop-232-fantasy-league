@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:github-pages": "vite build --base=/stoop-232-fantasy-league/",
     "lint": "oxlint",
     "preview": "vite preview"
   },
