@@ -32,6 +32,30 @@ const NAV_ITEMS = [
   { id: "matchups", label: "Matchup Search", icon: Search },
 ];
 const MEDAL_ORDER = { gold: 0, silver: 1, bronze: 2 };
+const PLAYER_PHOTOS = {
+  "jeremy-poole": "/player-photos/jeremy-poole.JPEG",
+};
+
+function getPlayerPhoto(player) {
+  const names = [player?.displayName, player?.name, player].filter(Boolean);
+  const photoKey = names
+    .map((name) => String(name).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""))
+    .find((name) => PLAYER_PHOTOS[name]);
+  return photoKey ? PLAYER_PHOTOS[photoKey] : null;
+}
+
+function PlayerPhoto({ player, className, iconSize = 15, iconStrokeWidth = 1.7 }) {
+  const photo = getPlayerPhoto(player);
+  const [failedPhoto, setFailedPhoto] = useState(null);
+
+  return (
+    <span className={className} aria-hidden="true">
+      {photo && failedPhoto !== photo
+        ? <img src={photo} alt="" onError={() => setFailedPhoto(photo)} />
+        : <UserRound size={iconSize} strokeWidth={iconStrokeWidth} />}
+    </span>
+  );
+}
 
 function loadCsv(url) {
   return new Promise((resolve, reject) => {
@@ -692,7 +716,7 @@ function Dashboard({ matchups, managerStats, seasonRows, onNavigate }) {
         <section className="panel champion-panel">
           <div className="reigning-champion-top">
             <p className="eyebrow">Reigning champion</p>
-            <span className="reigning-photo-placeholder" aria-hidden="true"><UserRound size={25} strokeWidth={1.6} /></span>
+            <PlayerPhoto player={championName} className="reigning-photo-placeholder" iconSize={25} iconStrokeWidth={1.6} />
           </div>
           <p className="champion-season-label">{reigningSeason ? `${reigningSeason.name} season` : "League archive"}</p>
           <h2>{championName || "Champion not recorded"}</h2>
@@ -721,7 +745,7 @@ function Dashboard({ matchups, managerStats, seasonRows, onNavigate }) {
             <div className="leader-row" key={manager.name}>
               <span className={`leader-rank ${index === 0 ? "first" : ""}`}>{String(index + 1).padStart(2, "0")}</span>
               <div className="leader-manager">
-                <span className="manager-photo-placeholder" aria-hidden="true"><UserRound size={15} strokeWidth={1.7} /></span>
+                <PlayerPhoto player={manager} className="manager-photo-placeholder" />
                 <div className="leader-name"><strong>{manager.displayName}</strong><span>{manager.games} games</span></div>
               </div>
               <div className="leader-record">{manager.wins}<span>W</span> {manager.losses}<span>L</span>{manager.ties > 0 && <> {manager.ties}<span>T</span></>}</div>
@@ -933,7 +957,7 @@ function PlayerPage({ managerStats, seasonRows, matchups }) {
                     <td className="rank-cell">{String(managerStats.indexOf(manager) + 1).padStart(2, "0")}</td>
                     <td>
                       <div className="player-identity">
-                        <span className="manager-photo-placeholder" aria-hidden="true"><UserRound size={15} strokeWidth={1.7} /></span>
+                        <PlayerPhoto player={manager} className="manager-photo-placeholder" />
                         <div className="player-details">
                           <strong>{manager.displayName}</strong>
                           <span className={`status-pill ${manager.active ? "active" : "inactive"}`}>{manager.active ? "Active" : "Inactive"}</span>
@@ -1039,7 +1063,17 @@ function SeasonProgressChart({ progress, finalStandings }) {
                     strokeLinejoin="round"
                     strokeLinecap="round"
                   />
-                  {endpoint && <image href={avatarPlaceholder} x={endpoint[0] - 10} y={endpoint[1] - 10} width="20" height="20" aria-label={`${manager.displayName} photo placeholder`} />}
+                  {endpoint && (
+                    <image
+                      href={getPlayerPhoto(manager) || avatarPlaceholder}
+                      x={endpoint[0] - 10}
+                      y={endpoint[1] - 10}
+                      width="20"
+                      height="20"
+                      clipPath="circle(10px at center)"
+                      aria-label={`${manager.displayName} photo`}
+                    />
+                  )}
                 </g>
               );
             })}
