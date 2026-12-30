@@ -109,6 +109,7 @@ input:focus-visible, select:focus-visible, .brand:focus-visible {
 .reigning-champion-top { display: flex; width: 100%; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .reigning-champion-top .eyebrow { margin: 2px 0 0; color: #e1a781; }
 .reigning-photo-placeholder { display: grid; width: 58px; height: 58px; flex: 0 0 58px; place-items: center; border: 1px solid #67766c; border-radius: 50%; color: #f1bd8f; background: #3c4a42; }
+.reigning-photo-placeholder img, .manager-photo-placeholder img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 .champion-season-label { margin: auto 0 7px; color: #bac5bc; font-size: 10px; }
 .champion-panel h2 { color: #fffefa; font-size: 26px; }
 .champion-final-record { display: flex; align-items: baseline; gap: 9px; margin-top: 13px; }
